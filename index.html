@@ -615,15 +615,17 @@
         };
 
         const renderKpiHistoryToggleBtn = () => `
-            <button id="kpi-toggle-history" class="text-sm font-medium mb-4 inline-flex items-center gap-1 ${kpiViewMode === 'history' && !kpiHistoryScope ? 'text-blue-400 hover:text-blue-300' : 'text-slate-400 hover:text-slate-200'}">
+            <button id="kpi-toggle-history" title="Mostra a evolução mês a mês (ignora o filtro de período aplicado no topo)" class="text-sm font-medium mb-4 inline-flex items-center gap-1 ${kpiViewMode === 'history' && !kpiHistoryScope ? 'text-blue-400 hover:text-blue-300' : 'text-slate-400 hover:text-slate-200'}">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm6 0V9a2 2 0 012-2h0a2 2 0 012 2v10m-6 0V5a2 2 0 012-2h0a2 2 0 012 2v14"/></svg>
                 ${kpiViewMode === 'history' && !kpiHistoryScope ? 'Ver Detalhamento por Estado/Cidade' : 'Ver Histórico Mensal (Geral)'}
             </button>`;
 
-        // Pequeno ícone de "histórico" usado ao lado de cada estado/cidade na lista
+        // Botão de "histórico" usado ao lado de cada estado/cidade na lista — com texto, não só ícone,
+        // pra deixar claro o que faz sem precisar passar o mouse.
         const kpiHistoryIconBtn = (extraClass, dataAttr, label) => `
-            <button ${dataAttr} class="${extraClass} flex-shrink-0 p-1.5 rounded-md text-slate-400 hover:text-blue-400 hover:bg-slate-700 transition-colors" title="Ver histórico mensal de ${label}">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm6 0V9a2 2 0 012-2h0a2 2 0 012 2v10m-6 0V5a2 2 0 012-2h0a2 2 0 012 2v14"/></svg>
+            <button ${dataAttr} title="Ver a evolução mensal de ${label}, mês a mês, ignorando o filtro de período" class="${extraClass} flex-shrink-0 flex items-center gap-1 px-2 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-blue-400 hover:bg-slate-700 border border-slate-700 hover:border-blue-500 transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm6 0V9a2 2 0 012-2h0a2 2 0 012 2v10m-6 0V5a2 2 0 012-2h0a2 2 0 012 2v14"/></svg>
+                <span class="hidden sm:inline">Histórico</span>
             </button>`;
 
         // View de drilldown dos cards de KPI: nível 1 = por Estado, nível 2 = por Cidade, com opção de histórico mensal
@@ -659,7 +661,7 @@
                     ? historyScopedData.filter(row => getRowValue(row, 'city') === kpiHistoryScope.label)
                     : historyBaseData.filter(row => getRowValue(row, 'uf') === kpiHistoryScope.label);
 
-                const backBtn = `<button id="kpi-back-from-history" class="text-sm text-blue-400 hover:text-blue-300 font-medium mb-4 inline-flex items-center gap-1">
+                const backBtn = `<button id="kpi-back-from-history" title="Fecha o histórico e volta para a lista anterior" class="text-sm text-blue-400 hover:text-blue-300 font-medium mb-4 inline-flex items-center gap-1">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                     Voltar para ${isCityScope ? 'Cidades' : 'Estados'}
                 </button>`;
@@ -675,7 +677,7 @@
 
             // --- Nível 2: cidades dentro do estado selecionado ---
             if (uf) {
-                const backBtn = `<button id="kpi-back-to-states" class="text-sm text-blue-400 hover:text-blue-300 font-medium mb-4 inline-flex items-center gap-1">
+                const backBtn = `<button id="kpi-back-to-states" title="Volta para a lista de estados deste card" class="text-sm text-blue-400 hover:text-blue-300 font-medium mb-4 inline-flex items-center gap-1">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                     Voltar para Estados
                 </button>`;
@@ -730,7 +732,7 @@
             }
 
             // --- Nível 1: estados (UF) ---
-            const closeBtn = `<button id="kpi-close-drilldown" class="text-sm text-slate-400 hover:text-slate-200 font-medium mb-4 inline-flex items-center gap-1">
+            const closeBtn = `<button id="kpi-close-drilldown" title="Fecha o detalhamento e volta para o dashboard principal" class="text-sm text-slate-400 hover:text-slate-200 font-medium mb-4 inline-flex items-center gap-1">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 Fechar detalhamento
             </button>`;
@@ -768,7 +770,7 @@
                 <div class="space-y-4">
                     ${ufRows.map(item => `
                         <div class="flex items-center gap-2">
-                            <div data-uf="${item.label}" class="kpi-uf-row flex-1 flex items-center min-w-0 group cursor-pointer">
+                            <div data-uf="${item.label}" title="Clique para ver o detalhamento por Cidade" class="kpi-uf-row flex-1 flex items-center min-w-0 group cursor-pointer">
                                 <p class="w-2/5 text-sm text-slate-300 truncate pr-2 group-hover:text-blue-400">${item.label} <span class="text-xs text-slate-500">(${item.volumeLabel})</span></p>
                                 <div class="w-3/5 bg-slate-700 rounded-full h-6">
                                     <div class="${config.barColor} h-6 rounded-full text-white text-xs flex items-center justify-end pr-2 group-hover:opacity-80 transition-opacity" style="width: ${Math.max((item.value / maxValue) * 100, 4)}%;">
@@ -811,7 +813,7 @@
 
             return `
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-                <div data-kpi-card="revenue" class="kpi-card bg-slate-800 rounded-lg border ${!st.nfValue ? 'border-yellow-700' : 'border-slate-700'} p-4 hover:border-blue-500 transition-colors cursor-pointer">
+                <div data-kpi-card="revenue" title="Clique para detalhar por Estado/Cidade e ver o histórico mensal" class="kpi-card group bg-slate-800 rounded-lg border ${!st.nfValue ? 'border-yellow-700' : 'border-slate-700'} p-4 hover:border-blue-500 transition-colors cursor-pointer">
                     <div class="flex justify-between items-start">
                         <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Faturamento Total</p>
                         <div class="p-2 rounded-full bg-green-500/20 text-green-400 flex-shrink-0">
@@ -821,8 +823,12 @@
                     <p class="mt-2 text-xl font-bold text-slate-50 truncate">R$ ${fmtCurrency(metrics.totalRevenue)}</p>
                     <p class="mt-1 text-xs text-green-400">NF Valor Total da operação</p>
                     ${missingHtml('nfValue', 'Valor NF', [])}
+                    <p class="mt-1.5 text-[10px] text-slate-500 group-hover:text-blue-400 transition-colors flex items-center gap-0.5">
+                        <svg class="h-3 w-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        Clique para detalhar
+                    </p>
                 </div>
-                <div data-kpi-card="ticket" class="kpi-card bg-slate-800 rounded-lg border ${!st.nfValue ? 'border-yellow-700' : 'border-slate-700'} p-4 hover:border-blue-500 transition-colors cursor-pointer">
+                <div data-kpi-card="ticket" title="Clique para detalhar por Estado/Cidade e ver o histórico mensal" class="kpi-card group bg-slate-800 rounded-lg border ${!st.nfValue ? 'border-yellow-700' : 'border-slate-700'} p-4 hover:border-blue-500 transition-colors cursor-pointer">
                     <div class="flex justify-between items-start">
                         <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Ticket Médio P/ Pedido</p>
                         <div class="p-2 rounded-full bg-blue-500/20 text-blue-400 flex-shrink-0">
@@ -832,8 +838,12 @@
                     <p class="mt-2 text-xl font-bold text-slate-50 truncate">R$ ${fmtCurrency(metrics.avgTicket)}</p>
                     <p class="mt-1 text-xs text-slate-400">Média de valor por nota fiscal</p>
                     ${missingHtml('nfValue', 'Valor NF', [])}
+                    <p class="mt-1.5 text-[10px] text-slate-500 group-hover:text-blue-400 transition-colors flex items-center gap-0.5">
+                        <svg class="h-3 w-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        Clique para detalhar
+                    </p>
                 </div>
-                <div data-kpi-card="items" class="kpi-card bg-slate-800 rounded-lg border ${!st.itemsQty ? 'border-yellow-700' : 'border-slate-700'} p-4 hover:border-blue-500 transition-colors cursor-pointer">
+                <div data-kpi-card="items" title="Clique para detalhar por Estado/Cidade e ver o histórico mensal" class="kpi-card group bg-slate-800 rounded-lg border ${!st.itemsQty ? 'border-yellow-700' : 'border-slate-700'} p-4 hover:border-blue-500 transition-colors cursor-pointer">
                     <div class="flex justify-between items-start">
                         <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Itens Vendidos</p>
                         <div class="p-2 rounded-full bg-blue-500/20 text-blue-400 flex-shrink-0">
@@ -843,8 +853,12 @@
                     <p class="mt-2 text-xl font-bold text-slate-50">${metrics.totalItems.toLocaleString('pt-BR')}</p>
                     <p class="mt-1 text-xs text-slate-400">${metrics.avgItemsPerNF.toFixed(1)} por pedido</p>
                     ${missingHtml('itemsQty', 'Qtd Itens', [])}
+                    <p class="mt-1.5 text-[10px] text-slate-500 group-hover:text-blue-400 transition-colors flex items-center gap-0.5">
+                        <svg class="h-3 w-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        Clique para detalhar
+                    </p>
                 </div>
-                <div data-kpi-card="freight" class="kpi-card bg-slate-800 rounded-lg border ${!st.freightValue ? 'border-yellow-700' : 'border-slate-700'} p-4 hover:border-blue-500 transition-colors cursor-pointer">
+                <div data-kpi-card="freight" title="Clique para detalhar por Estado/Cidade e ver o histórico mensal" class="kpi-card group bg-slate-800 rounded-lg border ${!st.freightValue ? 'border-yellow-700' : 'border-slate-700'} p-4 hover:border-blue-500 transition-colors cursor-pointer">
                     <div class="flex justify-between items-start">
                         <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Frete Médio P/ Volume</p>
                         <div class="p-2 rounded-full bg-orange-500/20 text-orange-400 flex-shrink-0">
@@ -854,8 +868,12 @@
                     <p class="mt-2 text-xl font-bold text-slate-50 truncate">R$ ${fmtCurrency(metrics.avgFreight)}</p>
                     <p class="mt-1 text-xs"><span class="text-orange-400">Representa ${metrics.freightAsPercentOfRevenue.toFixed(1)}%</span><span class="text-slate-400"> do faturamento</span></p>
                     ${missingHtml('freightValue', 'Valor Frete', [])}
+                    <p class="mt-1.5 text-[10px] text-slate-500 group-hover:text-blue-400 transition-colors flex items-center gap-0.5">
+                        <svg class="h-3 w-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        Clique para detalhar
+                    </p>
                 </div>
-                <div data-kpi-card="delivery" class="kpi-card bg-slate-800 rounded-lg border border-slate-700 p-4 hover:border-blue-500 transition-colors cursor-pointer">
+                <div data-kpi-card="delivery" title="Clique para detalhar por Estado/Cidade e ver o histórico mensal" class="kpi-card group bg-slate-800 rounded-lg border border-slate-700 p-4 hover:border-blue-500 transition-colors cursor-pointer">
                     <div class="flex justify-between items-start">
                         <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Tempo de Entrega</p>
                         <div class="p-2 rounded-full bg-purple-500/20 text-purple-400 flex-shrink-0">
@@ -864,6 +882,10 @@
                     </div>
                     <p class="mt-2 text-xl font-bold text-slate-50">${metrics.avgDeliveryDays.toFixed(1)} dias</p>
                     <p class="mt-1 text-xs text-slate-400">Média dias úteis · <span class="text-slate-300">${metrics.deliveryCount} pedidos</span></p>
+                    <p class="mt-1.5 text-[10px] text-slate-500 group-hover:text-blue-400 transition-colors flex items-center gap-0.5">
+                        <svg class="h-3 w-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        Clique para detalhar
+                    </p>
                 </div>
                 ${anyMissing ? colListHtml : ''}
             </div>`;
@@ -1066,6 +1088,86 @@
             `;
         }
 
+        // Classifica dias de atraso numa das 4 faixas usadas na tabela "Pendentes em Atraso por Transportadora".
+        // Mesma regra usada no cálculo de pendingDelayedByCarrierAndRange (ver calculateMetrics).
+        const getDelayRangeLabel = (diasAtraso) => {
+            if (diasAtraso === 1) return "1 dia";
+            if (diasAtraso >= 2 && diasAtraso <= 3) return "2 a 3 dias";
+            if (diasAtraso >= 4 && diasAtraso <= 5) return "4 a 5 dias";
+            if (diasAtraso >= 6) return "6 dias ou mais";
+            return null;
+        };
+
+        // Exporta para Excel todos os pedidos Pendentes em Atraso de uma transportadora específica,
+        // usando exatamente o mesmo critério de filtro da tabela (ver calculateMetrics.pendingDelayedByCarrierAndRange),
+        // para que a quantidade de linhas exportadas bata com o "Total" mostrado na tabela.
+        const exportPendingDelayedToExcel = (carrier) => {
+            const baseData = getFilteredData();
+            const seenNFs = new Set();
+            const rows = [];
+
+            for (const row of baseData) {
+                const nf = getRowValue(row, 'invoiceNumber');
+                const key = nf ? String(nf).trim() : null;
+                if (key) {
+                    if (seenNFs.has(key)) continue; // mesma dedup por NF usada em todo o dashboard
+                    seenNFs.add(key);
+                }
+
+                if (getRowValue(row, 'delayReason') === 'Desistência de compra') continue;
+
+                const deliveryDate = getRowValue(row, 'deliveryDate');
+                if (deliveryDate && String(deliveryDate).trim() !== '') continue; // só pedidos ainda pendentes
+
+                if (getRowValue(row, 'status') !== 'Fora do Prazo') continue;
+
+                const rowCarrier = getRowValue(row, 'carrier');
+                if (rowCarrier !== carrier) continue;
+
+                const diasAtraso = parseInt(getRowValue(row, 'delayDays'), 10);
+                if (isNaN(diasAtraso) || diasAtraso < 0) continue;
+
+                const faixa = getDelayRangeLabel(diasAtraso);
+                if (!faixa) continue;
+
+                rows.push({
+                    'Numero NF': nf || '',
+                    'Transportadora': rowCarrier || '',
+                    'Região': getRowValue(row, 'region') || '',
+                    'UF': getRowValue(row, 'uf') || '',
+                    'Cidade': getRowValue(row, 'city') || '',
+                    'Data Pedido': getRowValue(row, 'pedidoDate') || '',
+                    'Data expedição': getRowValue(row, 'expeditionDate') || '',
+                    'Status Entrega': getRowValue(row, 'status') || '',
+                    'Dias de Atraso (Úteis)': diasAtraso,
+                    'Faixa de Atraso': faixa,
+                    'Motivos': getRowValue(row, 'delayReason') || '',
+                    'Valor NF': kpiParseNumericValue(getRowValue(row, 'nfValue')),
+                    'Valor Frete': kpiParseNumericValue(getRowValue(row, 'freightValue'))
+                });
+            }
+
+            if (rows.length === 0) {
+                alert(`Nenhum pedido pendente em atraso encontrado para ${carrier} com os filtros atuais.`);
+                return;
+            }
+
+            rows.sort((a, b) => b['Dias de Atraso (Úteis)'] - a['Dias de Atraso (Úteis)']);
+
+            const ws = XLSX.utils.json_to_sheet(rows);
+            ws['!cols'] = [
+                { wch: 14 }, { wch: 22 }, { wch: 12 }, { wch: 6 }, { wch: 22 },
+                { wch: 13 }, { wch: 15 }, { wch: 16 }, { wch: 11 }, { wch: 15 },
+                { wch: 24 }, { wch: 14 }, { wch: 14 }
+            ];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Pendentes em Atraso');
+
+            const safeCarrierName = String(carrier).replace(/[\\/:*?"<>|]/g, '_').trim();
+            const todayStr = new Date().toISOString().slice(0, 10);
+            XLSX.writeFile(wb, `Pendentes_em_Atraso_${safeCarrierName}_${todayStr}.xlsx`);
+        };
+
         const renderPendingDelayedDrilldownView = () => {
             const metrics = calculateMetrics();
             const drilldownData = metrics.pendingDelayedByCarrierAndRange;
@@ -1090,7 +1192,8 @@
 
             return `
                 <div class="bg-slate-800 p-6 rounded-lg border border-slate-700">
-                    <h3 class="text-lg font-semibold mb-4 text-slate-200">Detalhe de Pedidos Pendentes em Atraso por Transportadora</h3>
+                    <h3 class="text-lg font-semibold mb-1 text-slate-200">Detalhe de Pedidos Pendentes em Atraso por Transportadora</h3>
+                    <p class="text-sm text-slate-400 mb-4">Clique no <span class="text-slate-200 font-medium">Total</span> de uma transportadora para exportar em Excel todos os pedidos pendentes em atraso dela, com a faixa de atraso de cada nota.</p>
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-slate-700">
                             <thead class="bg-slate-900/50">
@@ -1105,7 +1208,12 @@
                                     <tr>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-100">${item.carrier}</td>
                                         ${delayRanges.map(range => `<td class="px-6 py-4 whitespace-nowrap text-sm text-slate-300 text-right">${(item.ranges[range] || 0).toLocaleString('pt-BR')}</td>`).join('')}
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-200 text-right">${item.total.toLocaleString('pt-BR')}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right">
+                                            <button data-carrier="${item.carrier.replace(/"/g, '&quot;')}" title="Exportar em Excel os pedidos pendentes em atraso de ${item.carrier}, com a faixa de atraso de cada nota" class="pending-delayed-export-btn inline-flex items-center gap-1.5 font-bold text-slate-200 hover:text-blue-400 transition-colors">
+                                                ${item.total.toLocaleString('pt-BR')}
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                            </button>
+                                        </td>
                                     </tr>
                                 `).join('')}
                             </tbody>
@@ -2525,6 +2633,12 @@
                 kpiViewMode = 'geo';
                 kpiHistoryScope = null;
                 renderDashboard();
+            }
+
+            const pendingDelayedExportBtn = e.target.closest('.pending-delayed-export-btn');
+            if (pendingDelayedExportBtn) {
+                exportPendingDelayedToExcel(pendingDelayedExportBtn.dataset.carrier);
+                return;
             }
 
             const kpiCard = e.target.closest('.kpi-card');
