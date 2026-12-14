@@ -2755,7 +2755,7 @@
         });
 
         // --- FONTE DE DADOS: Firebase (indicador-otif), alimentado pelo painel de Rastreio SSW ---
-        // Coleção otif_baldes/{AAAA-MM}: nfs.{NF} = JSON com as colunas que o dashboard lê.
+        // Coleção otif_baldes/{AAAA-MM}_{parte}: cols = nomes das colunas; nfs.{NF} = JSON com os valores na ordem de cols.
         const firebaseConfig = {
             apiKey: "AIzaSyAd6apCbhv2955yuJDsbxIrna-uTGuZk6A",
             authDomain: "indicador-otif.firebaseapp.com",
@@ -2779,7 +2779,14 @@
                     const d = doc.data();
                     const em = d.atualizadoEm && d.atualizadoEm.toDate ? d.atualizadoEm.toDate() : null;
                     if (em && (!ultima || em > ultima)) ultima = em;
-                    for (const js of Object.values(d.nfs || {})) { try { rows.push({ ...JSON.parse(js), fileName: 'Rastreio SSW' }); } catch (e) { /* linha inválida */ } }
+                    const cols = Array.isArray(d.cols) ? d.cols : null;
+                    for (const js of Object.values(d.nfs || {})) {
+                        try {
+                            const v = JSON.parse(js);
+                            const row = Array.isArray(v) ? (cols ? Object.fromEntries(cols.map((c, k) => [c, v[k] ?? ''])) : null) : v;
+                            if (row) { row.fileName = 'Rastreio SSW'; rows.push(row); }
+                        } catch (e) { /* linha inválida */ }
+                    }
                 });
                 allData = rows;
                 loadedFiles = [{ name: `Rastreio SSW (${rows.length.toLocaleString('pt-BR')} NFs)`, uploadDate: (ultima || new Date()).toISOString() }];
