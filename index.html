@@ -7,6 +7,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
     <style>
         /* Estilos adicionais para uma melhor aparência */
         body {
@@ -21,6 +24,16 @@
     </style>
 </head>
 <body class="bg-slate-900 text-slate-300">
+
+    <!-- Login (somente contas @grupotbx.com.br) -->
+    <div id="tela-login" class="fixed inset-0 bg-slate-900 flex items-center justify-center z-50">
+        <div class="bg-slate-800 border border-slate-700 rounded-lg p-8 w-11/12 max-w-sm text-center">
+            <h1 class="text-2xl font-bold text-slate-50">Análise OTIF</h1>
+            <p class="mt-2 text-sm text-slate-400">Dados alimentados pelo painel de Rastreio de Entregas SSW. Entre com sua conta @grupotbx.com.br.</p>
+            <button id="btn-login" class="mt-6 w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-md">Entrar com Google</button>
+            <p id="msg-login" class="mt-4 text-sm text-red-400"></p>
+        </div>
+    </div>
 
     <!-- Overlay de Carregamento -->
     <div id="loading-overlay" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50" style="display: none;">
@@ -41,7 +54,9 @@
                 <button id="nav-dashboard" class="py-2 px-4 font-semibold rounded-md transition-colors bg-blue-500 text-white">
                     Dashboard
                 </button>
-                <button id="nav-import" class="ml-4 py-2 px-4 font-semibold rounded-md transition-colors text-slate-300 hover:bg-slate-700">
+                <span id="fonte-dados" class="ml-4 text-xs text-slate-400"></span>
+                <button id="btn-sair" class="ml-4 py-2 px-3 text-sm rounded-md text-slate-300 hover:bg-slate-700">Sair</button>
+                <button id="nav-import" style="display:none" class="ml-4 py-2 px-4 font-semibold rounded-md transition-colors text-slate-300 hover:bg-slate-700">
                     Importar Ficheiro
                 </button>
             </nav>
@@ -2739,16 +2754,62 @@
             }
         });
 
-        // --- INICIALIZAÇÃO ---
-        const initializeApp = async () => {
-            // Simple initialization - no database, just start with empty data
-            allData = [];
-            loadedFiles = [];
-            renderLoadedFiles();
-            renderDashboard();
+        // --- FONTE DE DADOS: Firebase (indicador-otif), alimentado pelo painel de Rastreio SSW ---
+        // Coleção otif_baldes/{AAAA-MM}: nfs.{NF} = JSON com as colunas que o dashboard lê.
+        const firebaseConfig = {
+            apiKey: "AIzaSyAd6apCbhv2955yuJDsbxIrna-uTGuZk6A",
+            authDomain: "indicador-otif.firebaseapp.com",
+            projectId: "indicador-otif",
+            storageBucket: "indicador-otif.firebasestorage.app",
+            messagingSenderId: "1013891499495",
+            appId: "1:1013891499495:web:6a1b99138bf03d49db2942",
+            measurementId: "G-5BNKQJHQRB"
+        };
+        const DOMINIO_PERMITIDO = 'grupotbx.com.br';
+        firebase.initializeApp(firebaseConfig);
+        const fbAuth = firebase.auth(), fbDb = firebase.firestore();
+        let unsubOtif = null, renderOtifT = null;
+
+        const carregarDoRastreio = () => {
+            if (unsubOtif) unsubOtif();
+            showLoading('A carregar os dados do Rastreio SSW...');
+            unsubOtif = fbDb.collection('otif_baldes').onSnapshot((snap) => {
+                const rows = []; let ultima = null;
+                snap.forEach((doc) => {
+                    const d = doc.data();
+                    const em = d.atualizadoEm && d.atualizadoEm.toDate ? d.atualizadoEm.toDate() : null;
+                    if (em && (!ultima || em > ultima)) ultima = em;
+                    for (const js of Object.values(d.nfs || {})) { try { rows.push({ ...JSON.parse(js), fileName: 'Rastreio SSW' }); } catch (e) { /* linha inválida */ } }
+                });
+                allData = rows;
+                loadedFiles = [{ name: `Rastreio SSW (${rows.length.toLocaleString('pt-BR')} NFs)`, uploadDate: (ultima || new Date()).toISOString() }];
+                document.getElementById('fonte-dados').textContent = `Rastreio SSW · ${rows.length.toLocaleString('pt-BR')} NFs` + (ultima ? ` · atualizado ${ultima.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : '');
+                clearTimeout(renderOtifT);
+                renderOtifT = setTimeout(() => { hideLoading(); renderLoadedFiles(); renderDashboard(); }, 300);
+            }, (e) => { hideLoading(); console.error(e); document.getElementById('fonte-dados').textContent = 'Erro ao ler os dados: ' + e.message; });
         };
 
-        initializeApp();
+        fbAuth.onAuthStateChanged(async (u) => {
+            const tela = document.getElementById('tela-login');
+            if (u && String(u.email || '').toLowerCase().endsWith('@' + DOMINIO_PERMITIDO)) {
+                tela.style.display = 'none';
+                carregarDoRastreio();
+            } else {
+                if (u) { document.getElementById('msg-login').textContent = 'Acesso permitido somente para contas @' + DOMINIO_PERMITIDO + '.'; await fbAuth.signOut(); }
+                if (unsubOtif) { unsubOtif(); unsubOtif = null; }
+                allData = []; loadedFiles = [];
+                tela.style.display = 'flex';
+            }
+        });
+        document.getElementById('btn-login').onclick = async () => {
+            const p = new firebase.auth.GoogleAuthProvider();
+            p.setCustomParameters({ hd: DOMINIO_PERMITIDO, prompt: 'select_account' });
+            try { await fbAuth.signInWithPopup(p); } catch (e) { document.getElementById('msg-login').textContent = e.message; }
+        };
+        document.getElementById('btn-sair').onclick = () => fbAuth.signOut();
+
+        renderLoadedFiles();
+        renderDashboard();
 
     </script>
 </body>
