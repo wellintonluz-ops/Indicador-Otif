@@ -2774,7 +2774,7 @@
             if (unsubOtif) unsubOtif();
             showLoading('A carregar os dados do Rastreio SSW...');
             unsubOtif = fbDb.collection('otif_baldes').onSnapshot((snap) => {
-                const rows = []; let ultima = null;
+                const rows = [], vistos = new Set(); let ultima = null; // uma linha por NF (sem duplicadas)
                 snap.forEach((doc) => {
                     const d = doc.data();
                     const em = d.atualizadoEm && d.atualizadoEm.toDate ? d.atualizadoEm.toDate() : null;
@@ -2784,7 +2784,7 @@
                         try {
                             const v = JSON.parse(js);
                             const row = Array.isArray(v) ? (cols ? Object.fromEntries(cols.map((c, k) => [c, v[k] ?? ''])) : null) : v;
-                            if (row) { row.fileName = 'Rastreio SSW'; rows.push(row); }
+                            if (row) { const nf = String(row['Numero NF'] || '').trim(); if (nf && vistos.has(nf)) continue; if (nf) vistos.add(nf); row.fileName = 'Rastreio SSW'; rows.push(row); }
                         } catch (e) { /* linha inválida */ }
                     }
                 });
