@@ -2769,6 +2769,21 @@
         firebase.initializeApp(firebaseConfig);
         const fbAuth = firebase.auth(), fbDb = firebase.firestore();
         let unsubOtif = null, renderOtifT = null;
+        // nome curto da transportadora (o painel de rastreio também envia assim; aqui garante mesmo em dados antigos)
+        const normNome = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const NOMES_CURTOS = [
+            [/joseosvaldo|transoliveira/, 'Transoliveira'], [/trilog/, 'Trilog'], [/bnrv/, 'BNRV'], [/flyville/, 'Flyville'], [/^cdj/, 'CDJ'],
+            [/jadlog/, 'Jadlog'], [/logtempo/, 'Log Tempo'], [/arlete/, 'Arlete'], [/rodoviasul/, 'Rodovia Sul'], [/fretex/, 'Fretex'],
+            [/^oct/, 'OCT'], [/tempojusto|rodoligue|uscargo/, 'Tempo Justo'],
+        ];
+        const nomeCurto = (nome) => {
+            const n = normNome(nome); if (!n) return nome;
+            for (const [rx, curto] of NOMES_CURTOS) if (rx.test(n)) return curto;
+            const p = String(nome).replace(/[-–.]/g, ' ').split(/\s+/)
+                .filter((w) => w && !/^(transportes?|transportadora|log[ií]stica|logistic|cargas?|express|expresso|armaz[eé]m|e|de|do|da|dos|das|ltda|me|epp|eireli|s\/?a)$/i.test(w));
+            const r = (p.length ? p : String(nome).split(/\s+/)).slice(0, 2).join(' ');
+            return r.length <= 4 ? r.toUpperCase() : r.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+        };
 
         const carregarDoRastreio = () => {
             if (unsubOtif) unsubOtif();
@@ -2784,7 +2799,7 @@
                         try {
                             const v = JSON.parse(js);
                             const row = Array.isArray(v) ? (cols ? Object.fromEntries(cols.map((c, k) => [c, v[k] ?? ''])) : null) : v;
-                            if (row) { const nf = String(row['Numero NF'] || '').trim(); if (nf && vistos.has(nf)) continue; if (nf) vistos.add(nf); row.fileName = 'Rastreio SSW'; rows.push(row); }
+                            if (row) { if (row.TRANSPORTADORA) row.TRANSPORTADORA = nomeCurto(row.TRANSPORTADORA); const nf = String(row['Numero NF'] || '').trim(); if (nf && vistos.has(nf)) continue; if (nf) vistos.add(nf); row.fileName = 'Rastreio SSW'; rows.push(row); }
                         } catch (e) { /* linha inválida */ }
                     }
                 });
