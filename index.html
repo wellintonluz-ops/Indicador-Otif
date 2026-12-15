@@ -2798,6 +2798,7 @@
                         try {
                             const v = JSON.parse(js);
                             const row = Array.isArray(v) ? (cols ? Object.fromEntries(cols.map((c, k) => [c, v[k] ?? ''])) : null) : v;
+                            if (row && /mercadolivre|mercadoenvio|ebazar|shop+e+|magalu|amazon|paccorreio|correios/.test(normNome(row.TRANSPORTADORA))) continue; // marketplace: fora do indicador
                             if (row) { if (row.TRANSPORTADORA) row.TRANSPORTADORA = nomeCurto(row.TRANSPORTADORA); const nf = String(row['Numero NF'] || '').trim(); if (nf && vistos.has(nf)) continue; if (nf) vistos.add(nf); row.fileName = 'Rastreio SSW'; rows.push(row); }
                         } catch (e) { /* linha inválida */ }
                     }
