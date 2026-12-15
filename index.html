@@ -1255,8 +1255,8 @@
                     <div class="space-y-4">
                         ${chartData.map(item => `
                             <div data-label="${item.label}" class="flex items-center group ${isClickable ? 'cursor-pointer clickable-bar' : ''}">
-                                <p class="w-2/5 text-sm text-slate-300 truncate pr-2 group-hover:text-blue-400">${item.label} <span class="text-xs text-slate-500">(${item.totalCount})</span></p>
-                                <div class="w-3/5 bg-slate-700 rounded-full h-6 relative">
+                                <p class="w-44 shrink-0 text-sm text-slate-300 whitespace-nowrap overflow-hidden text-ellipsis pr-3 group-hover:text-blue-400" title="${item.label}">${item.label} <span class="text-xs text-slate-500">(${Number(item.totalCount).toLocaleString('pt-BR')})</span></p>
+                                <div class="flex-1 min-w-0 bg-slate-700 rounded-full h-6 relative">
                                      <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-red-500 z-10" style="left: ${OTIF_TARGET}%;"></div>
                                     <div class="${getOtifColorClass(item.value)} h-6 rounded-full ${getOtifTextColorClass(item.value)} text-xs flex items-center justify-end pr-2 group-hover:opacity-80 transition-opacity" style="width: ${item.value}%;">
                                         ${item.value.toFixed(1)}%
@@ -2778,11 +2778,10 @@
         ];
         const nomeCurto = (nome) => {
             const n = normNome(nome); if (!n) return nome;
-            for (const [rx, curto] of NOMES_CURTOS) if (rx.test(n)) return curto;
+            for (const [rx, curto] of NOMES_CURTOS) if (rx.test(n)) return curto.toUpperCase();
             const p = String(nome).replace(/[-–.]/g, ' ').split(/\s+/)
                 .filter((w) => w && !/^(transportes?|transportadora|log[ií]stica|logistic|cargas?|express|expresso|armaz[eé]m|e|de|do|da|dos|das|ltda|me|epp|eireli|s\/?a)$/i.test(w));
-            const r = (p.length ? p : String(nome).split(/\s+/)).slice(0, 2).join(' ');
-            return r.length <= 4 ? r.toUpperCase() : r.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+            return (p.length ? p : String(nome).split(/\s+/)).slice(0, 2).join(' ').toUpperCase();
         };
 
         const carregarDoRastreio = () => {
